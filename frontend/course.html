@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Course</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="container">
+    <h2 id="course-title"></h2>
+    <video id="course-video" width="100%" controls></video>
+    <p id="course-desc"></p>
+</div>
+
+<script src="script.js"></script>
+<script>
+    const token = localStorage.getItem('token');
+    const params = new URLSearchParams(window.location.search);
+    const course_id = params.get('id');
+
+    if(!token) window.location.href = 'index.html';
+
+    async function loadCourse() {
+        const res = await fetch(`http://localhost:3000/courses/${course_id}`, {
+            headers: { 'Authorization': token }
+        });
+        const data = await res.json();
+        if(data.error) {
+            alert(data.error);
+            window.location.href = 'dashboard.html';
+        } else {
+            document.getElementById('course-title').innerText = data.title;
+            document.getElementById('course-desc').innerText = data.description;
+            document.getElementById('course-video').src = data.video_url;
+        }
+    }
+
+    loadCourse();
+</script>
+</body>
+</html>
